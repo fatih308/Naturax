@@ -1,4 +1,4 @@
-# NaturaX Adventure — Katalog Produk UMKM Outdoor
+# NaturaX Adventure
 
 Aplikasi web Single Page Product Catalog untuk UMKM peralatan outdoor & pendakian gunung **NaturaX Adventure**, dibangun dengan **Next.js (App Router)**, **Tailwind CSS**, dan **PostgreSQL (Neon / Supabase via Vercel Marketplace)**.
 
