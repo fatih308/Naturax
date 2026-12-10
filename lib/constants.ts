@@ -2,6 +2,7 @@ export const PRODUCT_CATEGORIES = [
   "Tenda",
   "Carrier",
   "Sleeping Bag",
+  "Jaket",
   "Peralatan Masak",
   "Aksesoris",
 ] as const;
@@ -11,54 +12,62 @@ export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 export interface Product {
   id: number;
   name: string;
-  category: string;
   price: number;
+  category: string;
   description: string;
-  created_at: string;
+  image_url?: string | null;
+  created_at?: string | Date | null;
 }
 
-export interface CategoryMeta {
+export interface CategoryShowcaseItem {
   id: ProductCategory;
   title: string;
-  subtitle: string;
   tag: string;
+  subtitle: string;
   specHighlight: string;
 }
 
-export const CATEGORY_SHOWCASE: CategoryMeta[] = [
+export const CATEGORY_SHOWCASE: CategoryShowcaseItem[] = [
   {
     id: "Tenda",
     title: "Tenda & Shelter",
-    subtitle: "Perlindungan double-layer tahan badai & hujan tropis.",
     tag: "Waterproof PU3000+",
-    specHighlight: "Frame Alloy 7001",
+    subtitle: "Tenda dome & ultralight tahan angin kencang pegunungan.",
+    specHighlight: "Double Layer • Alloy Frame",
   },
   {
     id: "Carrier",
-    title: "Carrier & Backpack",
-    subtitle: "Distribusi beban ergonomis untuk ekspedisi lintas hari.",
+    title: "Carrier & Tas",
     tag: "Air-Mesh Backsystem",
-    specHighlight: "Kapasitas 45L–80L",
+    subtitle: "Carrier ekspedisi & daypack ergonomis untuk beban berat.",
+    specHighlight: "25L – 65L • Raincover",
   },
   {
     id: "Sleeping Bag",
-    title: "Sleeping System",
-    subtitle: "Isolasi termal ringan menjaga kehangatan di puncak dingin.",
+    title: "Sleeping Bag",
     tag: "Thermal Polar",
-    specHighlight: "Kompresi Ultralight",
+    subtitle: "Kantong tidur hangat & ringkas untuk suhu dingin puncak.",
+    specHighlight: "Comfort 5°C • Ultralight",
+  },
+  {
+    id: "Jaket",
+    title: "Jaket & Apparel",
+    tag: "Windproof & Baselayer",
+    subtitle: "Jaket gunung, kemeja lapangan, dan baselayer cepat kering.",
+    specHighlight: "Breathable • Quick-Dry",
   },
   {
     id: "Peralatan Masak",
-    title: "Alat Masak Gunung",
-    subtitle: "Kompor windproof & nesting ringkas siap seduh di camp.",
-    tag: "Windproof 3500W",
-    specHighlight: "Stainless & Titanium",
+    title: "Peralatan Masak",
+    tag: "Windproof Camp Stove",
+    subtitle: "Kompor portable & nesting cooking set anti lengket.",
+    specHighlight: "Kompor • Nesting Set",
   },
   {
     id: "Aksesoris",
-    title: "Aksesoris",
-    subtitle: "Trekking pole carbon, headlamp, hingga perlengkapan navigasi.",
+    title: "Aksesoris & Gear",
     tag: "Trail Essential",
-    specHighlight: "Ringan & Tangguh",
+    subtitle: "Topi rimba, jam GPS outdoor, tracking pole, dan sepatu.",
+    specHighlight: "GPS Watch • Topi • Sepatu",
   },
 ];

@@ -5,8 +5,9 @@ import {
   Compass,
   Flame,
   MoonStar,
+  Mountain,
+  Shirt,
   Tent,
-  ArrowRight,
 } from "lucide-react";
 import { CATEGORY_SHOWCASE, type ProductCategory } from "@/lib/constants";
 
@@ -15,19 +16,39 @@ interface CategoryShowcaseProps {
   onSelectCategory: (category: string) => void;
 }
 
-function getCategoryIcon(category: ProductCategory) {
+function getCategoryDisplay(category: ProductCategory) {
   switch (category) {
     case "Tenda":
-      return Tent;
+      return {
+        photo: "/tenda.jpg",
+        Icon: Tent,
+      };
     case "Carrier":
-      return Backpack;
+      return {
+        photo: "/carrier.jpg",
+        Icon: Backpack,
+      };
     case "Sleeping Bag":
-      return MoonStar;
+      return {
+        photo: "/sleeping bag.jpg",
+        Icon: MoonStar,
+      };
+    case "Jaket":
+      return {
+        photo: "/jaket hitam1.jpg",
+        Icon: Shirt,
+      };
     case "Peralatan Masak":
-      return Flame;
+      return {
+        photo: "/kompor.jpg",
+        Icon: Flame,
+      };
     case "Aksesoris":
     default:
-      return Compass;
+      return {
+        photo: "/topi camping.jpg",
+        Icon: Compass,
+      };
   }
 }
 
@@ -40,34 +61,30 @@ export default function CategoryShowcase({
     onSelectCategory(nextCategory);
     const target = document.getElementById("katalog-gear");
     if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      const topPosition =
+        target.getBoundingClientRect().top + window.scrollY - 68;
+      window.scrollTo({ top: topPosition, behavior: "smooth" });
     }
   };
 
   return (
-    <section
-      id="kategori"
-      className="border-b border-[#4A6B4C]/15 bg-white py-14 sm:py-16"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#C86D3B]">
-              Eksplorasi Lini Produk
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#1C241D] sm:text-4xl">
-              Kategori Gear Utama
+    <section id="kategori" className="bg-[#EFECE4] pb-10 pt-2 sm:pb-14 sm:pt-3">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3 sm:gap-5">
+          <span className="h-[1px] flex-1 bg-[#2C3E2D]/30" />
+          <div className="flex shrink-0 items-center gap-2">
+            <Mountain className="h-4 w-4 text-[#C86D3B] sm:h-5 sm:w-5" />
+            <h2 className="font-display text-lg font-extrabold uppercase tracking-[0.12em] text-[#1C241D] sm:text-2xl sm:tracking-[0.14em]">
+              SHOP BY CATEGORY
             </h2>
           </div>
-          <p className="max-w-md text-sm text-[#526054]">
-            Klik kartu kategori di bawah untuk memfilter daftar perlengkapan
-            NaturaX Adventure secara langsung di katalog.
-          </p>
+          <span className="h-[1px] flex-1 bg-[#2C3E2D]/30" />
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {/* 2 kolom rapi di HP, 3 kolom di tablet, 6 kolom di desktop */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-6">
           {CATEGORY_SHOWCASE.map((item) => {
-            const Icon = getCategoryIcon(item.id);
+            const { photo, Icon } = getCategoryDisplay(item.id);
             const isActive = selectedCategory === item.id;
 
             return (
@@ -75,55 +92,48 @@ export default function CategoryShowcase({
                 key={item.id}
                 type="button"
                 onClick={() => handleCardClick(item.id)}
-                className={`group flex flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-200 ${
+                className={`group overflow-hidden rounded-[4px] border text-left transition-all duration-200 ${
                   isActive
-                    ? "border-[#C86D3B] bg-[#2C3E2D] text-[#F6F5F0] shadow-lg shadow-[#2C3E2D]/15"
-                    : "border-[#4A6B4C]/25 bg-[#F9FAF8] text-[#1C241D] hover:-translate-y-1 hover:border-[#4A6B4C] hover:bg-white hover:shadow-md"
+                    ? "-translate-y-1 border-[#C86D3B] ring-2 ring-[#C86D3B] shadow-lg"
+                    : "border-[#1E2B20]/20 bg-white shadow-sm hover:-translate-y-1 hover:shadow-md"
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
-                        isActive
-                          ? "bg-[#C86D3B] text-white"
-                          : "bg-[#2C3E2D]/10 text-[#2C3E2D] group-hover:bg-[#2C3E2D] group-hover:text-[#F6F5F0]"
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        isActive
-                          ? "bg-[#1E2B20] text-[#D97736]"
-                          : "bg-[#4A6B4C]/10 text-[#4A6B4C]"
+                <div
+                  className={`flex items-center gap-2 px-2.5 py-2.5 transition-colors sm:gap-2.5 sm:px-3 sm:py-3 ${
+                    isActive
+                      ? "bg-[#C86D3B] text-white"
+                      : "bg-[#1E2B20] text-[#F6F5F0]"
+                  }`}
+                >
+                  <div
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border sm:h-8 sm:w-8 ${
+                      isActive
+                        ? "border-white/40 bg-white/15 text-white"
+                        : "border-[#4A6B4C] text-[#F6F5F0]/85"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 stroke-[1.75] sm:h-4 sm:w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="truncate font-display text-[11px] font-bold uppercase tracking-wider sm:text-sm">
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`truncate text-[8px] font-semibold uppercase tracking-widest sm:text-[9px] ${
+                        isActive ? "text-white/90" : "text-[#F6F5F0]/60"
                       }`}
                     >
                       {item.tag}
-                    </span>
+                    </p>
                   </div>
-
-                  <h3 className="mt-4 font-display text-xl font-bold uppercase tracking-wide">
-                    {item.title}
-                  </h3>
-                  <p
-                    className={`mt-1.5 text-xs leading-relaxed ${
-                      isActive ? "text-[#F6F5F0]/80" : "text-[#526054]"
-                    }`}
-                  >
-                    {item.subtitle}
-                  </p>
                 </div>
 
-                <div
-                  className={`mt-4 flex items-center justify-between border-t pt-3 text-xs font-semibold ${
-                    isActive
-                      ? "border-[#4A6B4C]/50 text-[#D97736]"
-                      : "border-[#4A6B4C]/15 text-[#2C3E2D]"
-                  }`}
-                >
-                  <span>{item.specHighlight}</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                <div className="relative flex h-32 w-full items-center justify-center overflow-hidden bg-white p-2.5 sm:h-44 sm:p-3.5">
+                  <img
+                    src={photo}
+                    alt={item.title}
+                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
               </button>
             );

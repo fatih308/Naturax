@@ -1,32 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PRODUCT_CATEGORIES } from "@/lib/constants";
-import { createProduct, listProducts } from "@/lib/db";
+import { Pool } from "pg";
 
-export const dynamic = "force-dynamic";
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+async function ensureProductsSchema() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS products (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(150) NOT NULL,
+      price NUMERIC NOT NULL,
+      category VARCHAR(80) NOT NULL,
+      description TEXT NOT NULL,
+      image_url TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  await pool.query(`
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT
+  `);
+}
 
 export async function GET() {
   try {
-    const products = await listProducts();
-    return NextResponse.json(
-      {
-        success: true,
-        count: products.length,
-        products,
-      },
-      {
-        status: 200,
-        headers: { "Cache-Control": "no-store, max-age=0" },
-      }
+    await ensureProductsSchema();
+    const result = await pool.query(
+      "SELECT id, name, price, category, description, image_url, created_at FROM products ORDER BY id DESC"
     );
+    return NextResponse.json({
+      success: true,
+      products: result.rows,
+    });
   } catch (error) {
     console.error("GET /api/products error:", error);
     return NextResponse.json(
       {
         success: false,
         error:
-          error instanceof Error
-            ? error.message
-            : "Gagal mengambil data produk dari database.",
+          error instanceof Error ? error.message : "Gagal mengambil produk.",
       },
       { status: 500 }
     );
@@ -35,82 +47,54 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
+    await ensureProductsSchema();
+    const body = await request.json();
 
-    if (!body || typeof body !== "object") {
+    const name = String(body.name ?? "").trim();
+    const price = Number(body.price);
+    const category = String(body.category ?? "").trim();
+    const description = String(body.description ?? "").trim();
+    const imageUrl = body.image_url ? String(body.image_url).trim() : null;
+
+    if (name.length < 2) {
       return NextResponse.json(
-        { success: false, error: "Payload JSON tidak valid." },
+        { success: false, error: "Nama produk minimal 2 karakter." },
         { status: 400 }
       );
     }
 
-    const rawName = typeof body.name === "string" ? body.name.trim() : "";
-    const rawCategory =
-      typeof body.category === "string" ? body.category.trim() : "Aksesoris";
-    const rawDescription =
-      typeof body.description === "string" ? body.description.trim() : "";
-    const parsedPrice =
-      typeof body.price === "number"
-        ? body.price
-        : typeof body.price === "string" && body.price.trim() !== ""
-          ? Number(body.price.replace(/[^\d.-]/g, ""))
-          : Number.NaN;
-
-    if (!rawName || rawName.length < 2 || rawName.length > 255) {
+    if (!Number.isFinite(price) || price <= 0) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Nama produk wajib diisi (2–255 karakter).",
-        },
+        { success: false, error: "Harga produk harus lebih dari 0." },
         { status: 400 }
       );
     }
 
-    if (
-      !Number.isFinite(parsedPrice) ||
-      parsedPrice <= 0 ||
-      parsedPrice > 2_000_000_000
-    ) {
+    if (!category) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Harga produk harus berupa angka valid lebih dari Rp 0.",
-        },
+        { success: false, error: "Kategori wajib dipilih." },
         { status: 400 }
       );
     }
 
-    if (!rawDescription || rawDescription.length < 5) {
+    if (description.length < 5) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Deskripsi produk wajib diisi (minimal 5 karakter).",
-        },
+        { success: false, error: "Deskripsi minimal 5 karakter." },
         { status: 400 }
       );
     }
 
-    const validCategory = PRODUCT_CATEGORIES.includes(
-      rawCategory as (typeof PRODUCT_CATEGORIES)[number]
-    )
-      ? rawCategory
-      : "Aksesoris";
-
-    const product = await createProduct({
-      name: rawName,
-      category: validCategory,
-      price: Math.round(parsedPrice),
-      description: rawDescription,
-    });
+    const result = await pool.query(
+      `INSERT INTO products (name, price, category, description, image_url)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, name, price, category, description, image_url, created_at`,
+      [name, price, category, description, imageUrl]
+    );
 
     return NextResponse.json(
       {
         success: true,
-        message: "Produk berhasil disimpan ke katalog NaturaX Adventure.",
-        product,
+        product: result.rows[0],
       },
       { status: 201 }
     );
@@ -120,9 +104,7 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         error:
-          error instanceof Error
-            ? error.message
-            : "Terjadi kesalahan saat menyimpan produk ke database.",
+          error instanceof Error ? error.message : "Gagal menyimpan produk.",
       },
       { status: 500 }
     );
